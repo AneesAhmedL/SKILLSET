@@ -455,7 +455,7 @@ h1, h2, h3 {
   display: block;
   color: var(--blue);
   font-family: var(--heading);
-  font-size: 55px;
+  font-size: 42px;
   font-weight: 700;
 }
 
