@@ -445,18 +445,25 @@ h1, h2, h3 {
   background: radial-gradient(circle, #172d43, #0a1421 72%);
   border: 1px solid rgba(69,200,255,.4);
   box-shadow: 0 0 65px rgba(69,200,255,.13), inset 0 0 35px rgba(69,200,255,.1);
+  position: relative;
+  z-index: 2;
 }
 
 .core-inner {
+  width: 100%;
   text-align: center;
+  padding: 5px;
 }
 
 .core-mark {
   display: block;
   color: var(--blue);
   font-family: var(--heading);
-  font-size: 42px;
+  font-size: clamp(30px, 8vw, 42px);
   font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
 }
 
 .core-caption {
@@ -464,6 +471,8 @@ h1, h2, h3 {
   color: #9aabba;
   font-size: 8px;
   letter-spacing: 1.7px;
+  margin-top: 5px;
+  white-space: nowrap;
 }
 
 .orbit-node {
@@ -472,6 +481,7 @@ h1, h2, h3 {
   height: 13px;
   border-radius: 4px;
   transform: rotate(45deg);
+  z-index: 3;
 }
 
 .node-red {
@@ -1620,6 +1630,7 @@ h1, h2, h3 {
 
   .welcome-section {
     padding-top: 25px;
+    gap: 20px;
   }
 
   .welcome-copy h1 {
@@ -1636,6 +1647,52 @@ h1, h2, h3 {
 
   .name-input-wrap button {
     min-height: 44px;
+  }
+
+  /* MOBILE ORBIT ADJUSTMENTS */
+
+  .welcome-art {
+    width: min(88vw, 340px);
+    margin: 10px auto 25px;
+    overflow: visible;
+  }
+
+  .orbit-core {
+    width: 56%;
+  }
+
+  .core-inner {
+    width: 100%;
+    padding: 4px;
+  }
+
+  .core-mark {
+    font-size: clamp(24px, 7vw, 31px);
+    letter-spacing: -1.5px;
+  }
+
+  .core-caption {
+    font-size: 7px;
+    letter-spacing: 1.2px;
+  }
+
+  .node-yellow {
+    top: 25%;
+    right: 15%;
+  }
+
+  .node-red {
+    top: 22%;
+    left: 18%;
+  }
+
+  .node-blue {
+    bottom: 18%;
+    right: 17%;
+  }
+
+  .art-label {
+    font-size: 8px;
   }
 
   .feature-strip {
@@ -1835,6 +1892,9 @@ h1, h2, h3 {
     print-color-adjust: exact;
   }
 }
+
+/* DEVELOPER CREDIT */
+
 .developer-credit {
   display: block;
   color: #8b96a8;
