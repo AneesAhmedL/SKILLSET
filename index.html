@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05080e">
+  <title>SKILLSET — Discover. Choose. Master.</title>
+  <link rel="icon" href="skillset-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="skillset-logo.png" class="brand-logo" alt="SKILLSET">
+        <div class="brand-name">SKILLSET</div>
+      </div>
+
+      <div class="sidebar-label">WORKSPACE</div>
+
+      <nav class="navigation">
+        <button class="nav-item active" data-page="discover">
+          <span class="nav-icon">⌂</span>
+          <span>Discover</span>
+        </button>
+        <button class="nav-item" data-page="careers">
+          <span class="nav-icon">◇</span>
+          <span>Career paths</span>
+        </button>
+        <button class="nav-item" data-page="roadmap">
+          <span class="nav-icon">⌘</span>
+          <span>My roadmap</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-line"></span>
+          <p>Your next step starts with discovering what interests you.</p>
+        </div>
+        <button class="sidebar-action" id="newDiscovery">＋ New discovery</button>
+        <button class="sidebar-action reset-action" id="resetData">Reset workspace</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">
+          <span>SKILLSET</span>
+          <span class="breadcrumb-divider">/</span>
+          <strong id="pageName">Discover</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-indicator"></span>
+          <span>PERSONAL WORKSPACE</span>
+        </div>
+      </header>
+
+      <!-- DISCOVER PAGE -->
+      <section class="page active" id="discoverPage">
+
+        <div class="welcome-section" id="welcomeSection">
+          <div class="welcome-copy">
+            <div class="eyebrow"><span></span> YOUR TECHNOLOGY JOURNEY</div>
+            <h1>Find the direction<br>that <span>fits you.</span></h1>
+            <p class="welcome-description">
+              Explore technology careers through your interests, discover possible roles,
+              and create a learning path that you can work towards.
+            </p>
+
+            <div class="welcome-form">
+              <label for="userName">FIRST, WHAT SHOULD WE CALL YOU?</label>
+              <div class="name-input-wrap">
+                <input id="userName" type="text" maxlength="40" placeholder="Enter your name" autocomplete="given-name">
+                <button id="startAssessment" type="button">Get started <span>→</span></button>
+              </div>
+            </div>
+
+            <div class="welcome-footnote">
+              <span>10 questions</span>
+              <i></i>
+              <span>15 technology domains</span>
+              <i></i>
+              <span>Your own learning map</span>
+            </div>
+          </div>
+
+          <div class="welcome-art">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit orbit-three"></div>
+            <div class="orbit-core">
+              <div class="core-inner">
+                <span class="core-mark">S</span>
+                <span class="core-caption">YOUR POTENTIAL</span>
+              </div>
+            </div>
+            <div class="orbit-node node-red"></div>
+            <div class="orbit-node node-blue"></div>
+            <div class="orbit-node node-yellow"></div>
+            <div class="art-label art-label-one">EXPLORE</div>
+            <div class="art-label art-label-two">BUILD</div>
+            <div class="art-label art-label-three">GROW</div>
+          </div>
+        </div>
+
+        <div class="feature-strip" id="featureStrip">
+          <div class="feature-item">
+            <span class="feature-number">01</span>
+            <div><strong>Discover interests</strong><small>Understand what attracts you.</small></div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-number">02</span>
+            <div><strong>Explore careers</strong><small>Compare technology domains.</small></div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-number">03</span>
+            <div><strong>Build a roadmap</strong><small>Turn a goal into learning steps.</small></div>
+          </div>
+        </div>
+
+        <div class="assessment-section hidden" id="assessmentSection">
+          <div class="assessment-heading">
+            <div>
+              <div class="eyebrow"><span></span> YOUR DISCOVERY</div>
+              <h2>Let's understand your interests.</h2>
+              <p>There are no right or wrong answers. Choose what feels closest to you.</p>
+            </div>
+            <div class="question-counter"><strong id="questionNumber">01</strong><span> / 10</span></div>
+          </div>
+
+          <div class="assessment-card">
+            <div class="assessment-top">
+              <span>YOUR PROGRESS</span>
+              <strong id="progressNumber">0%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+            <div id="questionArea"></div>
+
+            <div class="assessment-actions">
+              <button class="button-secondary" id="previousQuestion" type="button">← Previous</button>
+              <button class="button-primary" id="nextQuestion" type="button">Continue →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="analysis-screen hidden" id="analysisScreen">
+          <div class="analysis-icon">✓</div>
+          <div class="eyebrow"><span></span> DISCOVERY COMPLETE</div>
+          <h2>Welcome, <span id="analysisName">there</span>!</h2>
+          <p>Your answers are ready. Explore the career domains that connect with your interests.</p>
+          <button class="button-primary" id="viewCareers" type="button">View my career matches →</button>
+        </div>
+      </section>
+
+      <!-- CAREERS PAGE -->
+      <section class="page" id="careersPage">
+        <div class="page-heading">
+          <div class="eyebrow"><span></span> EXPLORE POSSIBILITIES</div>
+          <h1>Technology <span>career paths.</span></h1>
+          <p>Explore different domains, compare your interest alignment, and choose a role to work towards.</p>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-symbol">◎</div>
+          <div class="insight-copy">
+            <span>YOUR DISCOVERY SUMMARY</span>
+            <h3 id="insightTitle">Explore the possibilities</h3>
+            <p id="insightDescription">Complete the questionnaire to see how each domain connects with your answers.</p>
+          </div>
+          <div class="domain-total">
+            <strong id="domainCount">15</strong>
+            <span>DOMAINS</span>
+          </div>
+        </div>
+
+        <div class="explorer-heading">
+          <div>
+            <h2>Explore domains</h2>
+            <p>Choose a domain to view its available roles.</p>
+          </div>
+          <span class="sort-label">RANKED BY INTEREST ALIGNMENT</span>
+        </div>
+
+        <div class="career-grid" id="careerResults"></div>
+
+        <div class="career-reminder">
+          <span>i</span>
+          <p>Percentages indicate how closely your selected answers align with each domain. They are guidance for exploration, not a guarantee of career suitability.</p>
+        </div>
+      </section>
+
+      <!-- ROADMAP PAGE -->
+      <section class="page" id="roadmapPage">
+        <div class="page-heading roadmap-page-heading">
+          <div class="eyebrow"><span></span> YOUR LEARNING JOURNEY</div>
+          <h1>Build your <span>own path.</span></h1>
+          <p>A visual learning map for the role you have chosen.</p>
+        </div>
+
+        <div class="empty-roadmap" id="emptyRoadmap">
+          <div class="empty-symbol">⌘</div>
+          <h2>Your roadmap starts here.</h2>
+          <p>Explore the career domains, choose a role, and your learning map will appear here.</p>
+          <button class="button-primary" id="goToCareers" type="button">Explore career paths →</button>
+        </div>
+
+        <div class="roadmap-content hidden" id="roadmapContent">
+          <div class="roadmap-summary">
+            <div class="roadmap-role-info">
+              <span>YOUR SELECTED ROLE</span>
+              <h2 id="roadmapRole">Software Developer</h2>
+              <p id="roadmapDomain">Software Engineering</p>
+            </div>
+            <div class="roadmap-progress-box">
+              <div class="progress-ring" id="progressRing">
+                <div class="progress-ring-inner"><strong id="roadmapPercent">0%</strong></div>
+              </div>
+              <div><strong>Learning progress</strong><small id="roadmapTaskCount">0 / 12 completed</small></div>
+            </div>
+          </div>
+
+          <div class="mindmap-heading">
+            <div>
+              <span>YOUR PERSONAL LEARNING MAP</span>
+              <h2>From foundations to portfolio.</h2>
+            </div>
+            <div class="mindmap-legend">
+              <span><i class="legend-red"></i>Foundation</span>
+              <span><i class="legend-blue"></i>Skills</span>
+              <span><i class="legend-yellow"></i>Practice</span>
+              <span><i class="legend-purple"></i>Portfolio</span>
+            </div>
+          </div>
+
+          <div class="mindmap">
+            <div class="mindmap-hub">
+              <span>YOUR TARGET ROLE</span>
+              <strong id="mindmapRole">Software Developer</strong>
+            </div>
+            <div class="mindmap-connector"></div>
+            <div class="mindmap-branches" id="roadmapBranches"></div>
+          </div>
+
+          <div class="roadmap-footer">
+            <p>Mark each step as you complete it. Your progress is saved in this browser.</p>
+            <div class="export-actions">
+              <button class="button-secondary" id="exportPng" type="button">↓ Export PNG</button>
+              <button class="button-primary" id="exportPdf" type="button">↓ Export PDF</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>SKILLSET</span>
+        <span>DISCOVER. CHOOSE. MASTER.</span>
+        <span class="developer-credit">
+           Designed &amp; Developed by <strong>Anees Ahmed L.</strong>
+        </span>
+        <span class="copyright">
+           © 2026 SKILLSET. All rights reserved.
+        </span>
+     </footer>
+    </main>
+  </div>
+
+  <!-- ROLE MODAL -->
+  <div class="role-modal-backdrop hidden" id="roleModal">
+    <div class="role-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeRoleModal" type="button" aria-label="Close">×</button>
+      <div class="eyebrow"><span></span> CHOOSE YOUR DIRECTION</div>
+      <h2 id="modalTitle">Choose a role</h2>
+      <p id="modalDescription">Select a role to generate your learning roadmap.</p>
+      <div class="modal-role-list" id="modalRoleList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
