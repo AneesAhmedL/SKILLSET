@@ -140,7 +140,7 @@ input:focus-visible,
 }
 
 .note-line {
-  display: block;
+  display: none;
   width: 25px;
   height: 2px;
   background: var(--red);

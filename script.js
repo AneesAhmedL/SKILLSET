@@ -597,6 +597,208 @@ const roadmapBlueprints = {
 };
 
 /* =========================================
+   SIMPLE PROJECT SUGGESTIONS — 45 ROLES
+   One beginner-friendly project per role.
+========================================= */
+
+const simpleProjects = {
+  "Software Developer": {
+    title: "Contact Book Application",
+    description: "Create a small application to add, view, search, edit and delete contact details. Practise programming logic, functions and basic data storage."
+  },
+  "Backend Developer": {
+    title: "To-Do List REST API",
+    description: "Build a simple REST API that lets users create, view, update and delete tasks. Practise routes, HTTP methods, JSON and database operations."
+  },
+  "Full-Stack Developer": {
+    title: "Personal Notes Website",
+    description: "Build a website where users can create, view, edit and delete personal notes. Connect a simple frontend to a backend and database."
+  },
+
+  "Frontend Developer": {
+    title: "Personal Portfolio Website",
+    description: "Create a responsive portfolio with an introduction, skills, project cards and contact section using HTML, CSS and JavaScript."
+  },
+  "Web Developer": {
+    title: "Small Business Website",
+    description: "Create a responsive website for a fictional local business with Home, About, Services and Contact pages."
+  },
+  "Web Application Developer": {
+    title: "Expense Tracker",
+    description: "Build a browser-based expense tracker where users can add expenses, choose categories and view a simple spending summary."
+  },
+
+  "Android Developer": {
+    title: "Daily Notes App",
+    description: "Create a basic Android app to add, edit, delete and view daily notes. Store notes locally on the device."
+  },
+  "iOS Developer": {
+    title: "Simple To-Do App",
+    description: "Build an iOS application that lets users add tasks, mark them complete and remove finished tasks."
+  },
+  "Cross-Platform Developer": {
+    title: "Habit Tracker App",
+    description: "Create a simple mobile app where users can add daily habits and mark whether they completed each one."
+  },
+
+  "AI Developer": {
+    title: "Simple AI Chatbot",
+    description: "Build a basic chatbot that accepts a question and displays an AI-generated response using an available AI API."
+  },
+  "Machine Learning Engineer": {
+    title: "Iris Flower Classifier",
+    description: "Use a beginner-friendly dataset to train a model that predicts an iris flower category from its measurements."
+  },
+  "AI Research Assistant": {
+    title: "Research Paper Summariser",
+    description: "Create a small tool that accepts text from a research paper and produces a short summary for easier reading."
+  },
+
+  "Data Analyst": {
+    title: "Student Marks Analysis",
+    description: "Analyse a sample student marks dataset. Calculate averages, identify subject-wise performance and present the findings with charts."
+  },
+  "Data Scientist": {
+    title: "House Price Prediction",
+    description: "Use a beginner-friendly dataset to train a simple model that estimates house prices from selected features."
+  },
+  "Business Intelligence Analyst": {
+    title: "Sales Dashboard",
+    description: "Create a simple dashboard showing total sales, top-selling products and monthly sales trends using sample data."
+  },
+
+  "Security Analyst": {
+    title: "Password Strength Checker",
+    description: "Create a defensive tool that checks password length and common strength indicators, then gives users suggestions for stronger passwords."
+  },
+  "Security Engineer": {
+    title: "Secure Login Demo",
+    description: "Build a small login demonstration that applies password hashing, input validation and basic account protection practices."
+  },
+  "Application Security Analyst": {
+    title: "Input Validation Checker",
+    description: "Create a small form that validates user input and displays clear messages when required fields or formats are incorrect."
+  },
+
+  "Cloud Engineer": {
+    title: "Static Website Deployment",
+    description: "Deploy a simple static portfolio website to a cloud hosting platform and document the deployment steps."
+  },
+  "Cloud Support Associate": {
+    title: "Cloud Troubleshooting Guide",
+    description: "Create a beginner-friendly guide explaining common cloud hosting issues and their basic troubleshooting steps."
+  },
+  "DevOps Engineer": {
+    title: "Basic CI Pipeline",
+    description: "Create a simple GitHub Actions workflow that runs automatically when code is pushed and checks the project files."
+  },
+
+  "Network Engineer": {
+    title: "Network Topology Diagram",
+    description: "Design a small office network diagram showing computers, a router, a switch and the connections between them."
+  },
+  "Network Administrator": {
+    title: "Network Device Inventory",
+    description: "Create a simple inventory that records network device names, types, locations and basic configuration details."
+  },
+  "Network Support Engineer": {
+    title: "Network Troubleshooting Guide",
+    description: "Prepare a practical guide explaining basic connectivity checks and common DNS, IP address and Wi-Fi issues."
+  },
+
+  "Database Developer": {
+    title: "Library Database",
+    description: "Create a small relational database for books and members. Practise tables, primary keys, foreign keys and basic SQL queries."
+  },
+  "Database Administrator": {
+    title: "Database Backup Demo",
+    description: "Create a small database and demonstrate how to back it up and restore it in a test environment."
+  },
+  "SQL Developer": {
+    title: "Student Database Reports",
+    description: "Create a student database and write SQL queries to display marks, averages, rankings and subject-wise reports."
+  },
+
+  "UI Designer": {
+    title: "Login Page Design",
+    description: "Design a clean mobile and desktop login page in Figma, focusing on typography, spacing, colours and visual hierarchy."
+  },
+  "UX Designer": {
+    title: "App Usability Case Study",
+    description: "Choose a simple app flow, identify possible usability problems and present improved wireframes with a short explanation."
+  },
+  "Product Designer": {
+    title: "Student Task App Prototype",
+    description: "Design a simple student task-management app with task lists, task details and a basic interactive prototype."
+  },
+
+  "Game Developer": {
+    title: "Number Guessing Game",
+    description: "Create a small game where the player guesses a randomly generated number and receives higher-or-lower hints."
+  },
+  "Gameplay Programmer": {
+    title: "2D Character Movement Demo",
+    description: "Create a small game scene where a character can move in different directions and respond to basic input."
+  },
+  "Game UI Designer": {
+    title: "Game Menu Design",
+    description: "Design a game start screen with Play, Settings and Exit options, along with a simple in-game HUD."
+  },
+
+  "QA Engineer": {
+    title: "Website Testing Report",
+    description: "Test a sample website manually and prepare test cases, expected results, actual results and a short testing summary."
+  },
+  "Automation Tester": {
+    title: "Login Page Automation",
+    description: "Write a basic browser automation test that opens a sample login page, enters test data and checks the result."
+  },
+  "Software Test Analyst": {
+    title: "Test Case Document",
+    description: "Choose a simple application feature and prepare test scenarios, test cases, expected results and a requirement checklist."
+  },
+
+  "IoT Developer": {
+    title: "Temperature Monitor Simulation",
+    description: "Create a simple simulated temperature monitor that displays sample readings and updates them on a dashboard."
+  },
+  "IoT Solutions Engineer": {
+    title: "Smart Home System Diagram",
+    description: "Design a basic smart-home architecture showing sensors, connected devices, a communication layer and a dashboard."
+  },
+  "IoT Systems Tester": {
+    title: "Sensor Data Checker",
+    description: "Create a small program that checks sample sensor readings and identifies missing, invalid or out-of-range values."
+  },
+
+  "Embedded Software Engineer": {
+    title: "LED Blinking Program",
+    description: "Write a basic embedded C program that controls an LED using a microcontroller simulator or suitable development board."
+  },
+  "Firmware Developer": {
+    title: "Button Counter",
+    description: "Create a simple firmware demonstration that detects button presses and updates a counter."
+  },
+  "Embedded Test Engineer": {
+    title: "Sensor Testing Report",
+    description: "Prepare test cases for sample sensor readings, check expected values and document the test results."
+  },
+
+  "System Administrator": {
+    title: "Linux User Management Lab",
+    description: "Use a local Linux practice environment to demonstrate user creation, groups, permissions and basic system administration."
+  },
+  "IT Support Specialist": {
+    title: "IT Help Desk Knowledge Base",
+    description: "Create a small knowledge base containing clear solutions for common computer, software and connectivity issues."
+  },
+  "Systems Engineer": {
+    title: "System Resource Monitor",
+    description: "Create a simple script or dashboard that displays CPU, memory and disk usage on your own computer."
+  }
+};
+
+/* =========================================
    ROADMAP STAGES
 ========================================= */
 
@@ -616,6 +818,8 @@ function buildRoadmap(roleTitle) {
 
   if (!blueprint) return [];
 
+  const project = simpleProjects[roleTitle];
+
   return roadmapStages.map((stage, index) => {
     const focus = blueprint[index];
 
@@ -627,7 +831,7 @@ function buildRoadmap(roleTitle) {
       [
         index === 3 ? "Document and present your work" : "Practise and demonstrate your knowledge",
         index === 3
-          ? `Organise the ${roleTitle} project, explain the technologies used, document the important decisions and prepare a clear demonstration.`
+          ? `Organise your ${roleTitle} project, explain the technologies used, document the important decisions and prepare a clear demonstration.`
           : `Complete small exercises related to ${focus}. Keep your work organised and review what you have learned.`
       ]
     ];
@@ -635,15 +839,22 @@ function buildRoadmap(roleTitle) {
     if (index === 2) {
       tasks[0][0] = "Complete a guided practical exercise";
       tasks[0][1] = `Apply ${focus} in a small practical exercise. Use a tutorial or official documentation as a reference.`;
+
       tasks[1][0] = "Build and review a mini implementation";
       tasks[1][1] = `Create a small independent implementation related to ${roleTitle}. Test it and record what you would improve.`;
     }
 
     if (index === 3) {
-      tasks[0][0] = "Plan your role-specific portfolio project";
-      tasks[0][1] = focus;
-      tasks[1][0] = "Build, test and publish your project";
-      tasks[1][1] = `Complete the ${roleTitle} project, add a README, include screenshots or a demonstration and publish the source where appropriate.`;
+      tasks[0][0] = project
+        ? `Project suggestion: ${project.title}`
+        : "Choose a role-specific portfolio project";
+
+      tasks[0][1] = project
+        ? project.description
+        : focus;
+
+      tasks[1][0] = "Build, document and showcase your project";
+      tasks[1][1] = `Complete your ${roleTitle} project. Add a README, explain the tools and technologies you used, include screenshots or a demonstration, and publish your work where appropriate.`;
     }
 
     return { ...stage, tasks };
