@@ -38,7 +38,9 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible, input:focus-visible, .career-card:focus-visible {
+button:focus-visible,
+input:focus-visible,
+.career-card:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
@@ -247,8 +249,14 @@ button:focus-visible, input:focus-visible, .career-card:focus-visible {
 }
 
 @keyframes pageIn {
-  from { opacity: 0; transform: translateY(7px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .eyebrow {
@@ -261,10 +269,10 @@ button:focus-visible, input:focus-visible, .career-card:focus-visible {
   gap: 9px;
 }
 
+/* REMOVED THE SMALL RED DECORATIVE LINE */
+
 .eyebrow > span {
-  width: 17px;
-  height: 2px;
-  background: var(--red);
+  display: none !important;
 }
 
 h1, h2, h3, p {
@@ -512,9 +520,20 @@ h1, h2, h3 {
   letter-spacing: 1.6px;
 }
 
-.art-label-one { top: 14%; right: 15%; }
-.art-label-two { bottom: 16%; left: 14%; }
-.art-label-three { top: 50%; left: 2%; }
+.art-label-one {
+  top: 14%;
+  right: 15%;
+}
+
+.art-label-two {
+  bottom: 16%;
+  left: 14%;
+}
+
+.art-label-three {
+  top: 50%;
+  left: 2%;
+}
 
 /* FEATURE STRIP */
 
@@ -1244,10 +1263,21 @@ h1, h2, h3 {
   border-radius: 2px;
 }
 
-.legend-red { background: var(--red); }
-.legend-blue { background: var(--blue); }
-.legend-yellow { background: var(--yellow); }
-.legend-purple { background: var(--purple); }
+.legend-red {
+  background: var(--red);
+}
+
+.legend-blue {
+  background: var(--blue);
+}
+
+.legend-yellow {
+  background: var(--yellow);
+}
+
+.legend-purple {
+  background: var(--purple);
+}
 
 .mindmap {
   position: relative;
@@ -1891,6 +1921,20 @@ h1, h2, h3 {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
+  .mindmap-branches {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .roadmap-branch,
+  .roadmap-task {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .mindmap {
+    overflow: visible !important;
+  }
 }
 
 /* DEVELOPER CREDIT */
@@ -1916,6 +1960,7 @@ h1, h2, h3 {
   text-align: center;
   margin-top: 5px;
 }
+
 /* SKILLSET UPDATE */
 
 .career-disclaimer {
@@ -2000,25 +2045,5 @@ h1, h2, h3 {
     gap: 10px;
     flex-wrap: wrap;
     padding: 15px 0;
-  }
-}
-
-@media print {
-  .mindmap-branches {
-    grid-template-columns: 1fr 1fr !important;
-  }
-
-  .roadmap-branch {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .roadmap-task {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .mindmap {
-    overflow: visible !important;
   }
 }

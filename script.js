@@ -307,13 +307,6 @@ const careers = [
 
 /* =========================================
    ROLE-SPECIFIC ROADMAP BLUEPRINTS
-
-   Each role has four distinct learning stages:
-   Foundation, Core Skills, Applied Learning,
-   and a Portfolio Project.
-
-   Format:
-   role title: [foundation, core, applied, project]
 ========================================= */
 
 const roadmapBlueprints = {
@@ -608,30 +601,10 @@ const roadmapBlueprints = {
 ========================================= */
 
 const roadmapStages = [
-  {
-    title: "Foundations",
-    subtitle: "Build the base",
-    icon: "◇",
-    color: "red"
-  },
-  {
-    title: "Core skills",
-    subtitle: "Learn the essentials",
-    icon: "⌘",
-    color: "blue"
-  },
-  {
-    title: "Applied learning",
-    subtitle: "Put knowledge to work",
-    icon: "▦",
-    color: "yellow"
-  },
-  {
-    title: "Portfolio project",
-    subtitle: "Show what you can do",
-    icon: "⬡",
-    color: "purple"
-  }
+  { title: "Foundations", subtitle: "Build the base", icon: "◇", color: "red" },
+  { title: "Core skills", subtitle: "Learn the essentials", icon: "⌘", color: "blue" },
+  { title: "Applied learning", subtitle: "Put knowledge to work", icon: "▦", color: "yellow" },
+  { title: "Portfolio project", subtitle: "Show what you can do", icon: "⬡", color: "purple" }
 ];
 
 /* =========================================
@@ -673,10 +646,7 @@ function buildRoadmap(roleTitle) {
       tasks[1][1] = `Complete the ${roleTitle} project, add a README, include screenshots or a demonstration and publish the source where appropriate.`;
     }
 
-    return {
-      ...stage,
-      tasks
-    };
+    return { ...stage, tasks };
   });
 }
 
@@ -695,7 +665,7 @@ function saveUserProfile() {
       name: state.name,
       suggestedRoles: careerScores.map(career => ({
         id: career.id,
-        percentage: career.percentage
+        percentage: Math.max(0, Math.min(100, career.percentage))
       }))
     };
 
@@ -712,13 +682,23 @@ function loadUserProfile() {
 
     const profile = JSON.parse(saved);
 
-    state.name = typeof profile.name === "string" ? profile.name : "";
+    if (!profile || typeof profile !== "object") return;
+
+    state.name = typeof profile.name === "string"
+      ? profile.name
+      : "";
 
     savedSuggestions = Array.isArray(profile.suggestedRoles)
-      ? profile.suggestedRoles.filter(item =>
-          careers.some(career => career.id === item.id) &&
-          Number.isFinite(item.percentage)
-        )
+      ? profile.suggestedRoles
+          .filter(item =>
+            item &&
+            careers.some(career => career.id === item.id) &&
+            Number.isFinite(item.percentage)
+          )
+          .map(item => ({
+            id: item.id,
+            percentage: Math.max(0, Math.min(100, item.percentage))
+          }))
       : [];
 
   } catch (error) {
@@ -934,7 +914,9 @@ function calculateCareerMatches() {
     answeredCount++;
 
     option.tags.forEach(tag => {
-      scores[tag] = (scores[tag] || 0) + 1;
+      if (Object.prototype.hasOwnProperty.call(scores, tag)) {
+        scores[tag]++;
+      }
     });
   });
 
@@ -945,7 +927,7 @@ function calculateCareerMatches() {
 
     careerScores = careers.map(career => ({
       ...career,
-      percentage: savedMap.get(career.id) ?? 0,
+      percentage: Math.max(0, Math.min(100, savedMap.get(career.id) ?? 0)),
       score: 0
     })).sort((a, b) => {
       if (b.percentage !== a.percentage) {
@@ -957,12 +939,16 @@ function calculateCareerMatches() {
     careerScores = careers.map(career => {
       const rawScore = scores[career.id] || 0;
 
+      // Each question contributes at most one point to a career.
+      // Clamp the result to keep every displayed percentage valid.
+      const percentage = answeredCount
+        ? Math.min(100, Math.round((rawScore / answeredCount) * 100))
+        : 0;
+
       return {
         ...career,
         score: rawScore,
-        percentage: answeredCount
-          ? Math.round((rawScore / answeredCount) * 100)
-          : 0
+        percentage
       };
     }).sort((a, b) => {
       if (b.percentage !== a.percentage) {
@@ -1033,7 +1019,12 @@ function renderCareers() {
     matchLabel.textContent = "INTEREST ALIGNMENT";
 
     const percentage = document.createElement("strong");
-    percentage.textContent = `${career.percentage || 0}%`;
+    const matchPercentage = Math.max(
+      0,
+      Math.min(100, Number(career.percentage) || 0)
+    );
+
+    percentage.textContent = `${matchPercentage}%`;
 
     matchLine.append(matchLabel, percentage);
 
@@ -1042,7 +1033,7 @@ function renderCareers() {
 
     const fill = document.createElement("div");
     fill.className = "match-fill";
-    fill.style.width = `${career.percentage || 0}%`;
+    fill.style.width = `${matchPercentage}%`;
 
     track.appendChild(fill);
     match.append(matchLine, track);
@@ -1109,7 +1100,7 @@ function openRoleModal(careerId) {
   const list = $("#modalRoleList");
   list.innerHTML = "";
 
-  activeCareer.roles.forEach((role, index) => {
+  activeCareer.roles.forEach(role => {
     const button = document.createElement("button");
 
     button.className = "modal-role";
@@ -1391,12 +1382,19 @@ function exportRoadmapPNG() {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
 
+  if (!ctx) {
+    showToast("PNG export is not supported in this browser.");
+    return;
+  }
+
   const width = 1500;
   const branchWidth = 650;
   const gap = 35;
   const left = 82;
   const top = 285;
-  const cardHeight = 400;
+
+  // More room for longer role-specific descriptions.
+  const cardHeight = 500;
   const rowGap = 25;
   const rows = Math.ceil(roadmap.length / 2);
   const height = top + rows * cardHeight + (rows - 1) * rowGap + 100;
@@ -1479,9 +1477,10 @@ function exportRoadmapPNG() {
     branch.tasks.forEach((task, taskIndex) => {
       const taskId = `${index}-${taskIndex}`;
       const done = state.completedTasks.includes(taskId);
-      const itemY = y + 95 + taskIndex * 125;
+      const itemY = y + 95 + taskIndex * 185;
+      const itemHeight = 170;
 
-      roundedRect(ctx, x + 20, itemY, branchWidth - 40, 112, 10);
+      roundedRect(ctx, x + 20, itemY, branchWidth - 40, itemHeight, 10);
 
       ctx.fillStyle = done ? "#182b35" : "#0b1420";
       ctx.fill();
@@ -1493,19 +1492,20 @@ function exportRoadmapPNG() {
       ctx.fillStyle = done ? "#9ba9bb" : "#edf3fc";
       ctx.font = "600 15px Arial";
 
-      const titleLines = wrapCanvasText(ctx, task[0], branchWidth - 115);
+      const textWidth = branchWidth - 115;
+      const titleLines = wrapCanvasText(ctx, task[0], textWidth);
 
-      titleLines.slice(0, 2).forEach((line, lineIndex) => {
+      titleLines.slice(0, 3).forEach((line, lineIndex) => {
         ctx.fillText(line, x + 70, itemY + 27 + lineIndex * 19);
       });
 
       ctx.fillStyle = "#8997aa";
       ctx.font = "12px Arial";
 
-      const descriptionLines = wrapCanvasText(ctx, task[1], branchWidth - 115);
+      const descriptionLines = wrapCanvasText(ctx, task[1], textWidth);
 
-      descriptionLines.slice(0, 3).forEach((line, lineIndex) => {
-        ctx.fillText(line, x + 70, itemY + 68 + lineIndex * 15);
+      descriptionLines.slice(0, 6).forEach((line, lineIndex) => {
+        ctx.fillText(line, x + 70, itemY + 88 + lineIndex * 15);
       });
     });
   });
@@ -1519,10 +1519,14 @@ function exportRoadmapPNG() {
   link.download =
     `SKILLSET-${state.selectedRole.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-roadmap.png`;
 
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-
-  showToast("PNG roadmap exported.");
+  try {
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("PNG roadmap exported.");
+  } catch (error) {
+    console.error("PNG export failed:", error);
+    showToast("Could not export the PNG.");
+  }
 }
 
 $("#exportPng").addEventListener("click", exportRoadmapPNG);
