@@ -1,7 +1,13 @@
 
 "use strict";
 
-const STORAGE_KEY = "skillset_workspace_v5";
+/* =========================================
+   SKILLSET — CAREER DISCOVERY
+   Frontend only: HTML, CSS and JavaScript
+   Persistent data: name + suggested careers
+========================================= */
+
+const STORAGE_KEY = "skillset_profile_v6";
 
 const $ = selector => document.querySelector(selector);
 
@@ -14,6 +20,15 @@ const state = {
   selectedDomain: null,
   completedTasks: []
 };
+
+let careerScores = [];
+let savedSuggestions = [];
+let activeCareer = null;
+let toastTimer = null;
+
+/* =========================================
+   QUESTIONS
+========================================= */
 
 const questions = [
   {
@@ -118,9 +133,15 @@ const questions = [
   }
 ];
 
+/* =========================================
+   CAREER DOMAINS — 45 ROLES
+========================================= */
+
 const careers = [
   {
-    id: "software", title: "Software Engineering", icon: "⌘",
+    id: "software",
+    title: "Software Engineering",
+    icon: "⌘",
     description: "Build applications and software systems.",
     roles: [
       { title: "Software Developer", desc: "Create and maintain software applications." },
@@ -129,7 +150,9 @@ const careers = [
     ]
   },
   {
-    id: "web", title: "Web Development", icon: "⌁",
+    id: "web",
+    title: "Web Development",
+    icon: "⌁",
     description: "Create websites and browser-based products.",
     roles: [
       { title: "Frontend Developer", desc: "Build the interfaces people interact with." },
@@ -138,7 +161,9 @@ const careers = [
     ]
   },
   {
-    id: "mobile", title: "Mobile App Development", icon: "▣",
+    id: "mobile",
+    title: "Mobile App Development",
+    icon: "▣",
     description: "Create applications for mobile devices.",
     roles: [
       { title: "Android Developer", desc: "Build applications for Android devices." },
@@ -147,7 +172,9 @@ const careers = [
     ]
   },
   {
-    id: "ai", title: "Artificial Intelligence", icon: "◉",
+    id: "ai",
+    title: "Artificial Intelligence",
+    icon: "◉",
     description: "Explore intelligent systems and machine learning.",
     roles: [
       { title: "AI Developer", desc: "Build applications that use AI technologies." },
@@ -156,7 +183,9 @@ const careers = [
     ]
   },
   {
-    id: "data", title: "Data Science & Analytics", icon: "▥",
+    id: "data",
+    title: "Data Science & Analytics",
+    icon: "▥",
     description: "Turn information into useful insights.",
     roles: [
       { title: "Data Analyst", desc: "Study data and communicate useful findings." },
@@ -165,7 +194,9 @@ const careers = [
     ]
   },
   {
-    id: "cyber", title: "Cybersecurity", icon: "⬡",
+    id: "cyber",
+    title: "Cybersecurity",
+    icon: "⬡",
     description: "Help protect digital systems and information.",
     roles: [
       { title: "Security Analyst", desc: "Review alerts and help protect systems." },
@@ -174,7 +205,9 @@ const careers = [
     ]
   },
   {
-    id: "cloud", title: "Cloud Computing", icon: "☁",
+    id: "cloud",
+    title: "Cloud Computing",
+    icon: "☁",
     description: "Work with services and infrastructure online.",
     roles: [
       { title: "Cloud Engineer", desc: "Build and maintain cloud environments." },
@@ -183,7 +216,9 @@ const careers = [
     ]
   },
   {
-    id: "network", title: "Computer Networking", icon: "⌘",
+    id: "network",
+    title: "Computer Networking",
+    icon: "⌘",
     description: "Connect devices and keep networks working.",
     roles: [
       { title: "Network Engineer", desc: "Design and maintain computer networks." },
@@ -192,7 +227,9 @@ const careers = [
     ]
   },
   {
-    id: "database", title: "Database Management", icon: "▤",
+    id: "database",
+    title: "Database Management",
+    icon: "▤",
     description: "Organise, store and manage information.",
     roles: [
       { title: "Database Developer", desc: "Build and maintain database structures." },
@@ -201,7 +238,9 @@ const careers = [
     ]
   },
   {
-    id: "design", title: "UI/UX & Product Design", icon: "◇",
+    id: "design",
+    title: "UI/UX & Product Design",
+    icon: "◇",
     description: "Design useful and clear digital experiences.",
     roles: [
       { title: "UI Designer", desc: "Design the visual interface of products." },
@@ -210,7 +249,9 @@ const careers = [
     ]
   },
   {
-    id: "game", title: "Game Development", icon: "▣",
+    id: "game",
+    title: "Game Development",
+    icon: "▣",
     description: "Create interactive games and experiences.",
     roles: [
       { title: "Game Developer", desc: "Build game mechanics and features." },
@@ -219,7 +260,9 @@ const careers = [
     ]
   },
   {
-    id: "qa", title: "Software Testing & QA", icon: "✓",
+    id: "qa",
+    title: "Software Testing & QA",
+    icon: "✓",
     description: "Check software quality and reliability.",
     roles: [
       { title: "QA Engineer", desc: "Plan and perform software testing." },
@@ -228,7 +271,9 @@ const careers = [
     ]
   },
   {
-    id: "iot", title: "Internet of Things", icon: "⌁",
+    id: "iot",
+    title: "Internet of Things",
+    icon: "⌁",
     description: "Connect physical devices to digital systems.",
     roles: [
       { title: "IoT Developer", desc: "Build connected-device applications." },
@@ -237,7 +282,9 @@ const careers = [
     ]
   },
   {
-    id: "embedded", title: "Embedded Systems", icon: "▦",
+    id: "embedded",
+    title: "Embedded Systems",
+    icon: "▦",
     description: "Develop software for electronic devices.",
     roles: [
       { title: "Embedded Software Engineer", desc: "Write software for dedicated devices." },
@@ -246,7 +293,9 @@ const careers = [
     ]
   },
   {
-    id: "systems", title: "IT Systems & Administration", icon: "▧",
+    id: "systems",
+    title: "IT Systems & Administration",
+    icon: "▧",
     description: "Maintain the systems people and teams rely on.",
     roles: [
       { title: "System Administrator", desc: "Maintain computers, servers and services." },
@@ -256,83 +305,431 @@ const careers = [
   }
 ];
 
-const roadmapTemplates = [
+/* =========================================
+   ROLE-SPECIFIC ROADMAP BLUEPRINTS
+
+   Each role has four distinct learning stages:
+   Foundation, Core Skills, Applied Learning,
+   and a Portfolio Project.
+
+   Format:
+   role title: [foundation, core, applied, project]
+========================================= */
+
+const roadmapBlueprints = {
+  "Software Developer": [
+    "Python or Java fundamentals, variables, functions, OOP, data structures and algorithms.",
+    "Git and GitHub, debugging, clean code, object-oriented design, unit testing and APIs.",
+    "Build command-line utilities, practise algorithms, use files and connect an application to a database.",
+    "Create a Student Management System with authentication, CRUD operations, validation, tests and documentation."
+  ],
+  "Backend Developer": [
+    "Python or Java, HTTP, JSON, client-server architecture, SQL and basic data structures.",
+    "Flask or Spring Boot, REST APIs, authentication concepts, PostgreSQL, Git and API testing.",
+    "Build REST endpoints, validate requests, handle errors and connect services to a relational database.",
+    "Create a REST API for a task-management platform with user accounts, role-based permissions and API documentation."
+  ],
+  "Full-Stack Developer": [
+    "HTML, CSS, JavaScript, programming fundamentals, HTTP, JSON and SQL basics.",
+    "React, Node.js or Python Flask, REST APIs, database design, Git and responsive layouts.",
+    "Connect frontend forms to backend APIs, manage application state and implement secure input validation.",
+    "Build a full-stack learning platform with registration, dashboards, searchable content and persistent database records."
+  ],
+
+  "Frontend Developer": [
+    "HTML5 semantics, CSS layout, responsive design, JavaScript fundamentals and browser basics.",
+    "JavaScript ES6+, React, component design, DOM, accessibility, Git and browser developer tools.",
+    "Build reusable interfaces, consume REST APIs, manage state and test responsive behaviour.",
+    "Create a responsive analytics dashboard with reusable components, filters, charts and accessible navigation."
+  ],
+  "Web Developer": [
+    "HTML, CSS, JavaScript, HTTP, browsers, responsive layouts and basic programming logic.",
+    "Choose a backend language such as Python or JavaScript, learn SQL, REST APIs and Git.",
+    "Build multi-page websites, connect forms to APIs and manage content using a database.",
+    "Create a complete service-booking website with responsive pages, user accounts and booking management."
+  ],
+  "Web Application Developer": [
+    "JavaScript, HTML, CSS, browser storage, HTTP, JSON and programming fundamentals.",
+    "React or Vue, backend APIs, authentication, SQL, application state and Git workflows.",
+    "Build interactive forms, dashboards, data tables and API-connected browser tools.",
+    "Create a project-management web application with task boards, search, filters and user-specific workspaces."
+  ],
+
+  "Android Developer": [
+    "Kotlin fundamentals, object-oriented programming, Android concepts and basic UI principles.",
+    "Android Studio, Jetpack Compose, activities, navigation, Room database and lifecycle management.",
+    "Build screens, store local data, handle permissions and test different screen sizes.",
+    "Create an Android habit tracker using Kotlin, Compose, Room and notification reminders."
+  ],
+  "iOS Developer": [
+    "Swift fundamentals, variables, functions, structures, optionals and object-oriented concepts.",
+    "SwiftUI, Xcode, navigation, state management, SwiftData and Apple design guidelines.",
+    "Build reusable views, persist local information and test app behaviour in the simulator.",
+    "Create an iOS personal finance organiser with SwiftUI, categories, charts and local persistence."
+  ],
+  "Cross-Platform Developer": [
+    "JavaScript or Dart fundamentals, UI concepts, APIs and responsive design principles.",
+    "React Native or Flutter, navigation, reusable widgets, state management and local storage.",
+    "Build multi-screen applications, connect APIs and test Android and iOS layouts.",
+    "Create a cross-platform event planner with user profiles, event listings and saved favourites."
+  ],
+
+  "AI Developer": [
+    "Python, functions, data structures, linear algebra basics, probability and data handling.",
+    "NumPy, Pandas, model APIs, prompt design, embeddings, evaluation and responsible AI principles.",
+    "Build a document-question answering prototype and compare model outputs using a test dataset.",
+    "Create an AI study assistant that organises notes, answers questions from supplied material and cites its sources."
+  ],
+  "Machine Learning Engineer": [
+    "Python, algebra, calculus basics, probability, statistics and data structures.",
+    "NumPy, Pandas, scikit-learn, feature engineering, model evaluation and version control.",
+    "Train baseline models, compare metrics, prevent data leakage and package a model for inference.",
+    "Build a supervised prediction project with a reproducible training pipeline, evaluation report and simple API."
+  ],
+  "AI Research Assistant": [
+    "Python, linear algebra, probability, statistics, algorithms and scientific reading skills.",
+    "NumPy, PyTorch basics, research methodology, experiment tracking and academic paper analysis.",
+    "Reproduce a small published experiment using a public dataset and document the results.",
+    "Create a research replication report comparing two approaches, experiment settings and measured outcomes."
+  ],
+
+  "Data Analyst": [
+    "Statistics, spreadsheets, data types, descriptive analysis and basic business mathematics.",
+    "SQL, Excel, Python with Pandas, data cleaning and Power BI or Tableau.",
+    "Clean a public dataset, write analytical queries and create charts that answer clear questions.",
+    "Build an interactive sales analysis dashboard with KPIs, SQL queries and written insights."
+  ],
+  "Data Scientist": [
+    "Python, statistics, probability, linear algebra and data interpretation.",
+    "Pandas, NumPy, scikit-learn, visualisation, feature engineering and model evaluation.",
+    "Explore a public dataset, develop a baseline model and compare it with an improved approach.",
+    "Create an end-to-end data science case study with data preparation, prediction, evaluation and conclusions."
+  ],
+  "Business Intelligence Analyst": [
+    "Business mathematics, spreadsheets, data modelling and basic statistics.",
+    "SQL, Power BI or Tableau, DAX basics, dashboard design and data warehousing concepts.",
+    "Transform sample business data into a star schema and build decision-focused reports.",
+    "Create an executive performance dashboard with sales, customer and operational indicators."
+  ],
+
+  "Security Analyst": [
+    "Networking, operating systems, Linux commands, security fundamentals and basic Python.",
+    "Security monitoring concepts, log analysis, SIEM fundamentals, incident documentation and risk awareness.",
+    "Analyse sample security logs in a controlled lab and write a defensive incident report.",
+    "Build a defensive log-monitoring portfolio with sample alerts, severity labels and investigation notes."
+  ],
+  "Security Engineer": [
+    "Computer networks, Linux, Windows administration, Python and security principles.",
+    "Access control, system hardening, encryption concepts, firewalls and secure configuration.",
+    "Harden a test environment, document configuration changes and review security settings.",
+    "Create a secure lab architecture with documented access policies, backup strategy and security checklist."
+  ],
+  "Application Security Analyst": [
+    "Programming fundamentals, HTTP, JavaScript or Python, databases and web architecture.",
+    "Secure coding, input validation, authentication concepts, threat modelling and code review.",
+    "Review intentionally vulnerable training applications in an authorised local lab and document defensive fixes.",
+    "Create an application security review report with a threat model, findings and corrected example code."
+  ],
+
+  "Cloud Engineer": [
+    "Linux, networking, Python or Bash basics, virtualisation and operating-system concepts.",
+    "Choose AWS, Azure or Google Cloud; learn IAM, compute, storage, networking and monitoring.",
+    "Deploy a sample application, configure access permissions and monitor its resource usage.",
+    "Deploy a documented web application with a network diagram, access policy and monitoring overview."
+  ],
+  "Cloud Support Associate": [
+    "Operating systems, networking, DNS, HTTP, Linux commands and customer communication.",
+    "Cloud service fundamentals, IAM, virtual machines, storage, monitoring and troubleshooting.",
+    "Diagnose simulated availability and configuration issues using cloud documentation and logs.",
+    "Create a cloud support knowledge base with troubleshooting guides and example incident reports."
+  ],
+  "DevOps Engineer": [
+    "Linux, Python or Bash, Git, networking, software development and command-line skills.",
+    "Docker, CI/CD, GitHub Actions, cloud basics, infrastructure as code and monitoring.",
+    "Containerise an application, automate tests and create a repeatable deployment workflow.",
+    "Build a CI/CD pipeline that tests, packages and deploys a containerised sample application."
+  ],
+
+  "Network Engineer": [
+    "Networking fundamentals, OSI and TCP/IP models, IP addressing and subnetting.",
+    "Routing, switching, VLANs, DNS, DHCP, Wireshark and network documentation.",
+    "Design a small simulated network and test connectivity using a network simulator.",
+    "Create a documented multi-subnet network design with topology, addressing plan and test results."
+  ],
+  "Network Administrator": [
+    "Operating systems, IP addressing, LAN concepts, DNS, DHCP and basic Linux commands.",
+    "Switch and router configuration concepts, VLANs, network monitoring and access management.",
+    "Manage a simulated office network, document devices and troubleshoot sample connectivity problems.",
+    "Build an office network administration portfolio with inventory, diagrams and maintenance procedures."
+  ],
+  "Network Support Engineer": [
+    "TCP/IP, DNS, DHCP, Wi-Fi, operating systems and command-line troubleshooting.",
+    "Ping, traceroute, nslookup, Wireshark, ticket documentation and network support processes.",
+    "Investigate simulated DNS, addressing and connectivity problems in a safe lab.",
+    "Create a network troubleshooting handbook with diagnostic workflows and sample support tickets."
+  ],
+
+  "Database Developer": [
+    "Relational database concepts, data types, tables, keys and SQL fundamentals.",
+    "PostgreSQL or MySQL, joins, views, indexes, constraints, stored procedures and schema design.",
+    "Design relational schemas, write complex queries and connect a sample application to a database.",
+    "Create a library management database with normalised tables, reports, queries and ER diagrams."
+  ],
+  "Database Administrator": [
+    "SQL, relational database concepts, operating systems and storage fundamentals.",
+    "PostgreSQL or MySQL administration, users, permissions, backups, indexing and monitoring.",
+    "Practise backup restoration in a test database and analyse query performance.",
+    "Create a database administration lab report covering backup, recovery, access control and performance checks."
+  ],
+  "SQL Developer": [
+    "Relational data, tables, primary keys, foreign keys and SQL syntax.",
+    "Joins, subqueries, CTEs, window functions, views and query optimisation basics.",
+    "Solve analytical SQL exercises and develop reusable queries on a public dataset.",
+    "Build a reporting database with complex queries, views and a documented set of business questions."
+  ],
+
+  "UI Designer": [
+    "Visual hierarchy, typography, colour theory, spacing, layout and design principles.",
+    "Figma, auto layout, components, design systems, icons and responsive interface patterns.",
+    "Recreate interface layouts, build reusable components and prepare interactive prototypes.",
+    "Design a complete responsive dashboard with a mini design system and interactive prototype."
+  ],
+  "UX Designer": [
+    "User-centred design, usability, accessibility, user needs and research fundamentals.",
+    "User interviews, personas, journey maps, information architecture and wireframing in Figma.",
+    "Conduct a small usability study with consent, identify friction and iterate on a prototype.",
+    "Create a UX case study showing research questions, journey maps, wireframes and usability improvements."
+  ],
+  "Product Designer": [
+    "Design fundamentals, user needs, product thinking, accessibility and visual communication.",
+    "Figma, user research, prototyping, design systems, product metrics and collaboration.",
+    "Translate a problem statement into user flows, prototypes and testable design decisions.",
+    "Design a complete product experience with research notes, flows, high-fidelity screens and rationale."
+  ],
+
+  "Game Developer": [
+    "Programming fundamentals, vectors, coordinates, game loops and basic mathematics.",
+    "Unity with C# or Godot with GDScript, physics, scenes, assets and game-state management.",
+    "Build a small playable prototype with movement, collisions, scoring and restart behaviour.",
+    "Create a polished 2D game with multiple levels, scoring, menus and a project walkthrough."
+  ],
+  "Gameplay Programmer": [
+    "C# or C++, algorithms, vectors, physics fundamentals and object-oriented programming.",
+    "Game-engine scripting, input systems, state machines, collision handling and optimisation basics.",
+    "Implement character movement, enemy behaviour and gameplay mechanics in a small prototype.",
+    "Build a gameplay demo featuring a state-driven character controller and documented game mechanics."
+  ],
+  "Game UI Designer": [
+    "Visual hierarchy, typography, colour, interface layout and interaction design.",
+    "Figma, game HUD patterns, menu flows, icon design, Unity UI or Godot Control nodes.",
+    "Prototype a game menu, heads-up display and settings flow at different screen sizes.",
+    "Create a game interface portfolio with title screen, HUD, inventory and settings prototype."
+  ],
+
+  "QA Engineer": [
+    "Software development lifecycle, requirements, test cases and basic programming concepts.",
+    "Manual testing, test design techniques, bug reports, regression testing and API basics.",
+    "Test a sample web application, document reproducible defects and verify fixes.",
+    "Create a QA portfolio containing a test plan, test cases, bug reports and test summary."
+  ],
+  "Automation Tester": [
+    "JavaScript or Python, programming fundamentals, HTML, DOM and testing concepts.",
+    "Playwright or Selenium, assertions, test fixtures, selectors and CI basics.",
+    "Automate reliable tests for login, forms and navigation on a local practice application.",
+    "Build an automated browser test suite with reusable tests, reports and CI execution."
+  ],
+  "Software Test Analyst": [
+    "Software requirements, SDLC, test levels, test conditions and analytical thinking.",
+    "Test documentation, equivalence partitioning, boundary testing, defect life cycle and SQL basics.",
+    "Convert sample requirements into traceable test cases and analyse execution results.",
+    "Create a requirements traceability and test-analysis report for a sample software product."
+  ],
+
+  "IoT Developer": [
+    "C or Python, electronics fundamentals, sensors, microcontrollers and basic networking.",
+    "ESP32 or Arduino, GPIO, MQTT, serial communication and simple cloud integration.",
+    "Read sensor data, transmit readings and build a dashboard using simulated or safe hardware data.",
+    "Create a smart environment monitor with sensor readings, data logging and a web dashboard."
+  ],
+  "IoT Solutions Engineer": [
+    "Networking, electronics, Python, device communication and system architecture.",
+    "MQTT, REST APIs, device identity, cloud IoT concepts and data-flow design.",
+    "Design a connected-device prototype and test communication between device and service.",
+    "Build an IoT solution architecture with device flow, API integration and monitoring dashboard."
+  ],
+  "IoT Systems Tester": [
+    "Electronics basics, Python, networking, sensors and testing fundamentals.",
+    "Device test planning, MQTT inspection, serial logs, reliability testing and data validation.",
+    "Test a simulated IoT system for connectivity, missing data and expected device behaviour.",
+    "Create an IoT testing report with test cases, results, defect records and reliability observations."
+  ],
+
+  "Embedded Software Engineer": [
+    "C programming, binary and hexadecimal, digital logic, electronics and computer architecture.",
+    "Microcontroller architecture, GPIO, interrupts, timers, UART, SPI and I2C.",
+    "Write and test small firmware modules using a simulator or development board.",
+    "Build a microcontroller-based monitoring prototype with modular C code and technical documentation."
+  ],
+  "Firmware Developer": [
+    "C, pointers, memory concepts, bitwise operations, digital electronics and processor basics.",
+    "Embedded C, microcontroller peripherals, interrupts, communication protocols and debugging.",
+    "Develop a simulated firmware driver and test peripheral interactions in a controlled environment.",
+    "Create a firmware demonstration with documented modules, test results and hardware interface diagrams."
+  ],
+  "Embedded Test Engineer": [
+    "C fundamentals, electronics, microcontrollers, digital logic and test principles.",
+    "Hardware-software integration, test fixtures, serial debugging, boundary testing and Python.",
+    "Write test cases for simulated sensor inputs, device states and communication behaviour.",
+    "Build an embedded testing portfolio with test plans, Python test utilities and result reports."
+  ],
+
+  "System Administrator": [
+    "Computer hardware, operating systems, Linux commands, networking and file systems.",
+    "Linux administration, Windows Server concepts, users, permissions, services and backups.",
+    "Set up a local virtual machine, manage accounts and practise routine maintenance tasks.",
+    "Create a documented small-office server administration lab with users, permissions and backup procedures."
+  ],
+  "IT Support Specialist": [
+    "Computer hardware, Windows and Linux basics, networking and troubleshooting principles.",
+    "Operating-system tools, ticketing workflows, device setup, account support and documentation.",
+    "Diagnose simulated software, printer, account and connectivity support cases.",
+    "Build an IT support portfolio with a troubleshooting knowledge base and example support tickets."
+  ],
+  "Systems Engineer": [
+    "Operating systems, networking, computer architecture, Linux and scripting fundamentals.",
+    "Virtualisation, infrastructure design, automation with Python or Bash and monitoring.",
+    "Build a small virtual lab, document dependencies and monitor system resources.",
+    "Create a documented infrastructure lab with architecture diagram, automation scripts and monitoring notes."
+  ]
+};
+
+/* =========================================
+   ROADMAP STAGES
+========================================= */
+
+const roadmapStages = [
   {
     title: "Foundations",
     subtitle: "Build the base",
     icon: "◇",
-    color: "red",
-    tasks: [
-      ["Understand the role", "Learn what this role does and where it is used."],
-      ["Learn the fundamentals", "Study the basic concepts and terminology."],
-      ["Set up your workspace", "Install the tools and prepare a learning environment."]
-    ]
+    color: "red"
   },
   {
     title: "Core skills",
     subtitle: "Learn the essentials",
     icon: "⌘",
-    color: "blue",
-    tasks: [
-      ["Learn the main tools", "Explore the tools commonly used in this field."],
-      ["Practise essential skills", "Work through small exercises and guided examples."],
-      ["Build problem-solving habits", "Practise breaking larger problems into smaller steps."]
-    ]
+    color: "blue"
   },
   {
     title: "Applied learning",
     subtitle: "Put knowledge to work",
     icon: "▦",
-    color: "yellow",
-    tasks: [
-      ["Follow a practical tutorial", "Build something small while following a reliable guide."],
-      ["Create a mini project", "Apply your skills to a simple independent project."],
-      ["Review and improve", "Test your work, find gaps and make improvements."]
-    ]
+    color: "yellow"
   },
   {
     title: "Portfolio project",
     subtitle: "Show what you can do",
     icon: "⬡",
-    color: "purple",
-    tasks: [
-      ["Plan a complete project", "Choose a problem and define what your project should do."],
-      ["Build and document it", "Create the project and explain your decisions."],
-      ["Publish your work", "Prepare a demonstration and organise your portfolio."]
-    ]
+    color: "purple"
   }
 ];
 
-let careerScores = [];
-let activeCareer = null;
-let toastTimer = null;
+/* =========================================
+   ROADMAP BUILDER
+========================================= */
 
-/* STORAGE */
+function buildRoadmap(roleTitle) {
+  const blueprint = roadmapBlueprints[roleTitle];
 
-function saveState() {
+  if (!blueprint) return [];
+
+  return roadmapStages.map((stage, index) => {
+    const focus = blueprint[index];
+
+    const tasks = [
+      [
+        `Learn: ${focus.split(",").slice(0, 3).join(", ")}`,
+        `Study this part of the ${roleTitle} learning path. Make short notes and understand the concepts before moving forward.`
+      ],
+      [
+        index === 3 ? "Document and present your work" : "Practise and demonstrate your knowledge",
+        index === 3
+          ? `Organise the ${roleTitle} project, explain the technologies used, document the important decisions and prepare a clear demonstration.`
+          : `Complete small exercises related to ${focus}. Keep your work organised and review what you have learned.`
+      ]
+    ];
+
+    if (index === 2) {
+      tasks[0][0] = "Complete a guided practical exercise";
+      tasks[0][1] = `Apply ${focus} in a small practical exercise. Use a tutorial or official documentation as a reference.`;
+      tasks[1][0] = "Build and review a mini implementation";
+      tasks[1][1] = `Create a small independent implementation related to ${roleTitle}. Test it and record what you would improve.`;
+    }
+
+    if (index === 3) {
+      tasks[0][0] = "Plan your role-specific portfolio project";
+      tasks[0][1] = focus;
+      tasks[1][0] = "Build, test and publish your project";
+      tasks[1][1] = `Complete the ${roleTitle} project, add a README, include screenshots or a demonstration and publish the source where appropriate.`;
+    }
+
+    return {
+      ...stage,
+      tasks
+    };
+  });
+}
+
+function getSelectedRoadmap() {
+  return state.selectedRole ? buildRoadmap(state.selectedRole) : [];
+}
+
+/* =========================================
+   STORAGE
+   ONLY NAME + SUGGESTED ROLES ARE SAVED.
+========================================= */
+
+function saveUserProfile() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const profile = {
+      name: state.name,
+      suggestedRoles: careerScores.map(career => ({
+        id: career.id,
+        percentage: career.percentage
+      }))
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
   } catch (error) {
-    console.warn("Could not save workspace:", error);
+    console.warn("Could not save profile:", error);
   }
 }
 
-function loadState() {
+function loadUserProfile() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return;
 
-    const parsed = JSON.parse(saved);
-    Object.assign(state, parsed);
+    const profile = JSON.parse(saved);
 
-    if (!state.answers || typeof state.answers !== "object") state.answers = {};
-    if (!Array.isArray(state.completedTasks)) state.completedTasks = [];
+    state.name = typeof profile.name === "string" ? profile.name : "";
+
+    savedSuggestions = Array.isArray(profile.suggestedRoles)
+      ? profile.suggestedRoles.filter(item =>
+          careers.some(career => career.id === item.id) &&
+          Number.isFinite(item.percentage)
+        )
+      : [];
+
   } catch (error) {
-    console.warn("Could not restore workspace:", error);
+    console.warn("Could not restore profile:", error);
+    savedSuggestions = [];
   }
 }
 
-/* NAVIGATION */
+/* =========================================
+   NAVIGATION
+========================================= */
 
 function showPage(page) {
   document.querySelectorAll(".page").forEach(section => {
@@ -351,6 +748,7 @@ function showPage(page) {
 
   $("#pageName").textContent = names[page] || "Discover";
   $("#sidebar").classList.remove("open");
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -362,7 +760,9 @@ $("#menuButton").addEventListener("click", () => {
   $("#sidebar").classList.toggle("open");
 });
 
-/* TOAST */
+/* =========================================
+   TOAST
+========================================= */
 
 function showToast(message) {
   const toast = $("#toast");
@@ -370,10 +770,15 @@ function showToast(message) {
   toast.classList.add("show");
 
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2400);
 }
 
-/* ASSESSMENT */
+/* =========================================
+   ASSESSMENT
+========================================= */
 
 function startAssessment() {
   const name = $("#userName").value.trim();
@@ -392,7 +797,9 @@ function startAssessment() {
   state.selectedDomain = null;
   state.completedTasks = [];
 
-  saveState();
+  careerScores = [];
+
+  saveUserProfile();
 
   $("#welcomeSection").classList.add("hidden");
   $("#featureStrip").classList.add("hidden");
@@ -400,6 +807,7 @@ function startAssessment() {
   $("#assessmentSection").classList.remove("hidden");
 
   renderQuestion();
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -411,39 +819,56 @@ function renderQuestion() {
   $("#questionNumber").textContent = String(index + 1).padStart(2, "0");
 
   const progress = Math.round((index / questions.length) * 100);
+
   $("#progressNumber").textContent = `${progress}%`;
   $("#progressFill").style.width = `${progress}%`;
 
   $("#questionArea").innerHTML = `
     <div class="question-block">
-      <h3>${question.title}</h3>
-      <p>${question.hint}</p>
-      <div class="option-grid">
-        ${question.options.map((option, optionIndex) => `
-          <button class="answer-option ${savedAnswer === optionIndex ? "selected" : ""}"
-            data-option="${optionIndex}" type="button">
-            <span class="option-marker">${savedAnswer === optionIndex ? "✓" : ""}</span>
-            <span>${option.text}</span>
-          </button>
-        `).join("")}
-      </div>
+      <h3></h3>
+      <p></p>
+      <div class="option-grid"></div>
     </div>
   `;
 
-  document.querySelectorAll(".answer-option").forEach(button => {
-    button.addEventListener("click", () => {
-      state.answers[index] = Number(button.dataset.option);
-      saveState();
+  $("#questionArea").querySelector("h3").textContent = question.title;
+  $("#questionArea").querySelector("p").textContent = question.hint;
 
-      document.querySelectorAll(".answer-option").forEach(option => {
-        const selected = option === button;
-        option.classList.toggle("selected", selected);
-        option.querySelector(".option-marker").textContent = selected ? "✓" : "";
+  const optionGrid = $("#questionArea").querySelector(".option-grid");
+
+  question.options.forEach((option, optionIndex) => {
+    const selected = savedAnswer === optionIndex;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `answer-option${selected ? " selected" : ""}`;
+
+    const marker = document.createElement("span");
+    marker.className = "option-marker";
+    marker.textContent = selected ? "✓" : "";
+
+    const label = document.createElement("span");
+    label.textContent = option.text;
+
+    button.append(marker, label);
+
+    button.addEventListener("click", () => {
+      state.answers[index] = optionIndex;
+
+      optionGrid.querySelectorAll(".answer-option").forEach(item => {
+        item.classList.remove("selected");
+        item.querySelector(".option-marker").textContent = "";
       });
+
+      button.classList.add("selected");
+      marker.textContent = "✓";
     });
+
+    optionGrid.appendChild(button);
   });
 
   $("#previousQuestion").disabled = index === 0;
+
   $("#nextQuestion").textContent =
     index === questions.length - 1 ? "Finish ✓" : "Continue →";
 }
@@ -460,19 +885,19 @@ function moveQuestion(direction) {
   }
 
   state.questionIndex += direction;
-  saveState();
   renderQuestion();
 }
 
 function finishAssessment() {
   state.assessmentComplete = true;
-  saveState();
 
   $("#assessmentSection").classList.add("hidden");
   $("#analysisScreen").classList.remove("hidden");
+
   $("#analysisName").textContent = state.name || "there";
 
   calculateCareerMatches();
+  saveUserProfile();
   renderCareers();
 
   showToast(`Welcome, ${state.name}! Your discovery is complete.`);
@@ -489,14 +914,14 @@ $("#nextQuestion").addEventListener("click", () => moveQuestion(1));
 
 $("#viewCareers").addEventListener("click", () => showPage("careers"));
 
-/* CAREER MATCHING */
+/* =========================================
+   CAREER MATCHING
+========================================= */
 
 function calculateCareerMatches() {
-  const scores = {};
-
-  careers.forEach(career => {
-    scores[career.id] = 0;
-  });
+  const scores = Object.fromEntries(
+    careers.map(career => [career.id, 0])
+  );
 
   let answeredCount = 0;
 
@@ -513,33 +938,54 @@ function calculateCareerMatches() {
     });
   });
 
-  careerScores = careers.map(career => {
-    const rawScore = scores[career.id] || 0;
+  if (!answeredCount && savedSuggestions.length) {
+    const savedMap = new Map(
+      savedSuggestions.map(item => [item.id, item.percentage])
+    );
 
-    // Percentage is the share of answered questions that selected this domain.
-    const percentage = answeredCount
-      ? Math.round((rawScore / answeredCount) * 100)
-      : 0;
-
-    return {
+    careerScores = careers.map(career => ({
       ...career,
-      score: rawScore,
-      percentage
-    };
-  }).sort((a, b) => {
-    if (b.percentage !== a.percentage) return b.percentage - a.percentage;
-    return a.title.localeCompare(b.title);
-  });
+      percentage: savedMap.get(career.id) ?? 0,
+      score: 0
+    })).sort((a, b) => {
+      if (b.percentage !== a.percentage) {
+        return b.percentage - a.percentage;
+      }
+      return a.title.localeCompare(b.title);
+    });
+  } else {
+    careerScores = careers.map(career => {
+      const rawScore = scores[career.id] || 0;
+
+      return {
+        ...career,
+        score: rawScore,
+        percentage: answeredCount
+          ? Math.round((rawScore / answeredCount) * 100)
+          : 0
+      };
+    }).sort((a, b) => {
+      if (b.percentage !== a.percentage) {
+        return b.percentage - a.percentage;
+      }
+      return a.title.localeCompare(b.title);
+    });
+  }
 
   const hasAnswers = answeredCount > 0;
+  const hasSavedSuggestions = savedSuggestions.length > 0;
 
   $("#insightTitle").textContent = hasAnswers
     ? `Welcome, ${state.name || "there"}! Here are your career matches.`
-    : "Explore the possibilities";
+    : hasSavedSuggestions
+      ? `Welcome back, ${state.name || "there"}!`
+      : "Explore the possibilities";
 
   $("#insightDescription").textContent = hasAnswers
     ? "Your domains are ranked by how closely they align with the interests you selected."
-    : "Complete the questionnaire to see how each domain connects with your answers.";
+    : hasSavedSuggestions
+      ? "Your previously suggested career domains are available to explore."
+      : "Complete the questionnaire to see how each domain connects with your answers.";
 
   $("#domainCount").textContent = careers.length;
 }
@@ -547,71 +993,148 @@ function calculateCareerMatches() {
 function renderCareers() {
   const sorted = careerScores.length ? careerScores : careers;
 
-  $("#careerResults").innerHTML = sorted.map((career, index) => `
-    <article class="career-card" tabindex="0" role="button" aria-label="Explore ${career.title}">
-      <div class="career-card-top">
-        <div class="career-symbol">${career.icon}</div>
-        <span class="career-index">${String(index + 1).padStart(2, "0")}</span>
-      </div>
+  const container = $("#careerResults");
+  container.innerHTML = "";
 
-      <h3>${career.title}</h3>
-      <p>${career.description}</p>
+  sorted.forEach((career, index) => {
+    const card = document.createElement("article");
 
-      <div class="career-match">
-        <div class="match-line">
-          <span>INTEREST ALIGNMENT</span>
-          <strong>${career.percentage || 0}%</strong>
-        </div>
-        <div class="match-track">
-          <div class="match-fill" style="width:${career.percentage || 0}%"></div>
-        </div>
-      </div>
+    card.className = "career-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `Explore ${career.title}`);
 
-      <div class="career-card-bottom">
-        <span>${career.roles.length} roles to explore</span>
-        <strong>Explore ↗</strong>
-      </div>
-    </article>
-  `).join("");
+    const top = document.createElement("div");
+    top.className = "career-card-top";
 
-  document.querySelectorAll(".career-card").forEach((card, index) => {
-    const open = () => openRoleModal(sorted[index].id);
+    const symbol = document.createElement("div");
+    symbol.className = "career-symbol";
+    symbol.textContent = career.icon;
+
+    const number = document.createElement("span");
+    number.className = "career-index";
+    number.textContent = String(index + 1).padStart(2, "0");
+
+    top.append(symbol, number);
+
+    const title = document.createElement("h3");
+    title.textContent = career.title;
+
+    const description = document.createElement("p");
+    description.textContent = career.description;
+
+    const match = document.createElement("div");
+    match.className = "career-match";
+
+    const matchLine = document.createElement("div");
+    matchLine.className = "match-line";
+
+    const matchLabel = document.createElement("span");
+    matchLabel.textContent = "INTEREST ALIGNMENT";
+
+    const percentage = document.createElement("strong");
+    percentage.textContent = `${career.percentage || 0}%`;
+
+    matchLine.append(matchLabel, percentage);
+
+    const track = document.createElement("div");
+    track.className = "match-track";
+
+    const fill = document.createElement("div");
+    fill.className = "match-fill";
+    fill.style.width = `${career.percentage || 0}%`;
+
+    track.appendChild(fill);
+    match.append(matchLine, track);
+
+    const bottom = document.createElement("div");
+    bottom.className = "career-card-bottom";
+
+    const roleCount = document.createElement("span");
+    roleCount.textContent = `${career.roles.length} roles to explore`;
+
+    const explore = document.createElement("strong");
+    explore.textContent = "Explore →";
+
+    bottom.append(roleCount, explore);
+
+    card.append(top, title, description, match, bottom);
+
+    const open = () => openRoleModal(career.id);
 
     card.addEventListener("click", open);
+
     card.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         open();
       }
     });
+
+    container.appendChild(card);
   });
+
+  addCareerDisclaimer();
 }
 
-/* ROLE PICKER */
+function addCareerDisclaimer() {
+  let disclaimer = $("#careerDisclaimer");
+
+  if (!disclaimer) {
+    disclaimer = document.createElement("p");
+    disclaimer.id = "careerDisclaimer";
+    disclaimer.className = "career-disclaimer";
+
+    $("#careerResults").insertAdjacentElement("afterend", disclaimer);
+  }
+
+  disclaimer.textContent =
+    "These suggestions are based on your responses and are intended for guidance only, not a final career decision. Explore your interests and make your own informed choice.";
+}
+
+/* =========================================
+   ROLE PICKER
+========================================= */
 
 function openRoleModal(careerId) {
   activeCareer = careers.find(career => career.id === careerId);
+
   if (!activeCareer) return;
 
   $("#modalTitle").textContent = activeCareer.title;
+
   $("#modalDescription").textContent =
-    "Choose the role you want to work towards. Your learning map will be created for this role.";
+    "Choose the role you want to work towards. Your learning map will be created specifically for this role.";
 
-  $("#modalRoleList").innerHTML = activeCareer.roles.map((role, index) => `
-    <button class="modal-role" data-role="${index}" type="button">
-      <span>
-        <strong>${role.title}</strong>
-        <small>${role.desc}</small>
-      </span>
-      <span>↗</span>
-    </button>
-  `).join("");
+  const list = $("#modalRoleList");
+  list.innerHTML = "";
 
-  document.querySelectorAll(".modal-role").forEach(button => {
+  activeCareer.roles.forEach((role, index) => {
+    const button = document.createElement("button");
+
+    button.className = "modal-role";
+    button.type = "button";
+
+    const content = document.createElement("span");
+
+    const title = document.createElement("strong");
+    title.textContent = role.title;
+
+    const description = document.createElement("small");
+    description.textContent = role.desc;
+
+    content.append(title, description);
+
+    const arrow = document.createElement("span");
+    arrow.textContent = "→";
+
+    button.append(content, arrow);
+
     button.addEventListener("click", () => {
-      const role = activeCareer.roles[Number(button.dataset.role)];
       selectRole(activeCareer, role);
     });
+
+    list.appendChild(button);
   });
 
   $("#roleModal").classList.remove("hidden");
@@ -636,14 +1159,16 @@ function selectRole(career, role) {
   state.selectedRole = role.title;
   state.completedTasks = [];
 
-  saveState();
   closeRoleModal();
   renderRoadmap();
   showPage("roadmap");
-  showToast("Your learning map is ready.");
+
+  showToast("Your role-specific learning map is ready.");
 }
 
-/* ROADMAP */
+/* =========================================
+   ROADMAP
+========================================= */
 
 function renderRoadmap() {
   const hasRole = Boolean(state.selectedRole && state.selectedDomain);
@@ -653,33 +1178,54 @@ function renderRoadmap() {
 
   if (!hasRole) return;
 
+  const roadmap = getSelectedRoadmap();
+
   $("#roadmapRole").textContent = state.selectedRole;
   $("#roadmapDomain").textContent = state.selectedDomain;
   $("#mindmapRole").textContent = state.selectedRole;
 
-  const totalTasks = roadmapTemplates.reduce((sum, branch) => sum + branch.tasks.length, 0);
+  const totalTasks = roadmap.reduce(
+    (sum, branch) => sum + branch.tasks.length,
+    0
+  );
+
   const completed = state.completedTasks.length;
-  const percent = Math.round((completed / totalTasks) * 100);
+  const percent = totalTasks
+    ? Math.round((completed / totalTasks) * 100)
+    : 0;
 
   $("#roadmapPercent").textContent = `${percent}%`;
   $("#roadmapTaskCount").textContent = `${completed} / ${totalTasks} completed`;
+
   $("#progressRing").style.background =
     `conic-gradient(var(--blue) ${percent * 3.6}deg, #1b2939 0deg)`;
 
-  $("#roadmapBranches").innerHTML = roadmapTemplates.map((branch, branchIndex) => {
-    const taskIds = branch.tasks.map((_, taskIndex) => `${branchIndex}-${taskIndex}`);
-    const branchDone = taskIds.filter(id => state.completedTasks.includes(id)).length;
-    const branchPercent = Math.round((branchDone / branch.tasks.length) * 100);
+  $("#roadmapBranches").innerHTML = roadmap.map((branch, branchIndex) => {
+    const taskIds = branch.tasks.map(
+      (_, taskIndex) => `${branchIndex}-${taskIndex}`
+    );
+
+    const branchDone = taskIds.filter(
+      id => state.completedTasks.includes(id)
+    ).length;
+
+    const branchPercent = Math.round(
+      (branchDone / branch.tasks.length) * 100
+    );
 
     return `
       <section class="roadmap-branch ${branch.color}">
         <div class="branch-head">
           <div class="branch-shape">${branch.icon}</div>
+
           <div class="branch-heading">
             <span>${branch.subtitle}</span>
             <h3>${branch.title}</h3>
           </div>
-          <span class="branch-progress">${branchDone}/${branch.tasks.length}</span>
+
+          <span class="branch-progress">
+            ${branchDone}/${branch.tasks.length}
+          </span>
         </div>
 
         <div class="branch-track">
@@ -693,14 +1239,16 @@ function renderRoadmap() {
 
             return `
               <div class="roadmap-task ${done ? "completed" : ""}">
-                <button class="task-check" type="button"
+                <button
+                  class="task-check"
+                  type="button"
                   data-task="${taskId}"
-                  aria-label="${done ? "Mark incomplete" : "Mark complete"}">
-                  ${done ? "✓" : ""}
-                </button>
+                  aria-label="${done ? "Mark incomplete" : "Mark complete"}"
+                >${done ? "✓" : ""}</button>
+
                 <div class="task-copy">
-                  <strong>${task[0]}</strong>
-                  <small>${task[1]}</small>
+                  <strong>${escapeHTML(task[0])}</strong>
+                  <small>${escapeHTML(task[1])}</small>
                 </div>
               </div>
             `;
@@ -711,22 +1259,37 @@ function renderRoadmap() {
   }).join("");
 
   document.querySelectorAll(".task-check").forEach(button => {
-    button.addEventListener("click", () => toggleTask(button.dataset.task));
+    button.addEventListener("click", () => {
+      toggleTask(button.dataset.task);
+    });
   });
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
 }
 
 function toggleTask(taskId) {
   if (state.completedTasks.includes(taskId)) {
-    state.completedTasks = state.completedTasks.filter(id => id !== taskId);
+    state.completedTasks = state.completedTasks.filter(
+      id => id !== taskId
+    );
   } else {
     state.completedTasks.push(taskId);
   }
 
-  saveState();
   renderRoadmap();
 }
 
-/* PAGE ACTIONS */
+/* =========================================
+   PAGE ACTIONS / RESET
+========================================= */
 
 $("#goToCareers").addEventListener("click", () => showPage("careers"));
 
@@ -739,9 +1302,13 @@ function resetDiscovery() {
   state.selectedDomain = null;
   state.completedTasks = [];
 
-  saveState();
+  careerScores = [];
+  savedSuggestions = [];
+
+  localStorage.removeItem(STORAGE_KEY);
 
   $("#userName").value = "";
+
   $("#welcomeSection").classList.remove("hidden");
   $("#featureStrip").classList.remove("hidden");
   $("#assessmentSection").classList.add("hidden");
@@ -750,22 +1317,31 @@ function resetDiscovery() {
   calculateCareerMatches();
   renderCareers();
   renderRoadmap();
+
   showPage("discover");
 }
 
 $("#newDiscovery").addEventListener("click", () => {
-  if (!confirm("Start a new discovery? Your current answers and roadmap will be cleared.")) return;
+  if (!confirm("Start a new discovery? Your current answers and roadmap will be cleared.")) {
+    return;
+  }
+
   resetDiscovery();
+  showToast("A new discovery is ready.");
 });
 
 $("#resetData").addEventListener("click", () => {
-  if (!confirm("Reset all SKILLSET data saved in this browser?")) return;
-  localStorage.removeItem(STORAGE_KEY);
+  if (!confirm("Reset the saved name and suggested career matches in this browser?")) {
+    return;
+  }
+
   resetDiscovery();
-  showToast("Workspace reset.");
+  showToast("Saved profile reset.");
 });
 
-/* PNG EXPORT */
+/* =========================================
+   PNG EXPORT — DYNAMIC HEIGHT
+========================================= */
 
 function roundedRect(ctx, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2);
@@ -783,11 +1359,34 @@ function roundedRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let line = "";
+
+  words.forEach(word => {
+    const test = line ? `${line} ${word}` : word;
+
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  });
+
+  if (line) lines.push(line);
+
+  return lines;
+}
+
 function exportRoadmapPNG() {
   if (!state.selectedRole) {
     showToast("Choose a role before exporting.");
     return;
   }
+
+  const roadmap = getSelectedRoadmap();
 
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
@@ -797,8 +1396,10 @@ function exportRoadmapPNG() {
   const gap = 35;
   const left = 82;
   const top = 285;
-  const cardHeight = 370;
-  const height = 1100;
+  const cardHeight = 400;
+  const rowGap = 25;
+  const rows = Math.ceil(roadmap.length / 2);
+  const height = top + rows * cardHeight + (rows - 1) * rowGap + 100;
 
   canvas.width = width;
   canvas.height = height;
@@ -806,9 +1407,14 @@ function exportRoadmapPNG() {
   ctx.fillStyle = "#080f19";
   ctx.fillRect(0, 0, width, height);
 
-  const glow = ctx.createRadialGradient(width / 2, 100, 20, width / 2, 100, 650);
+  const glow = ctx.createRadialGradient(
+    width / 2, 100, 20,
+    width / 2, 100, 650
+  );
+
   glow.addColorStop(0, "rgba(69,200,255,.16)");
   glow.addColorStop(1, "rgba(8,15,25,0)");
+
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
@@ -824,8 +1430,14 @@ function exportRoadmapPNG() {
   ctx.font = "17px Arial";
   ctx.fillText(state.selectedDomain, 82, 160);
 
-  const totalTasks = roadmapTemplates.reduce((sum, branch) => sum + branch.tasks.length, 0);
-  const percent = Math.round(state.completedTasks.length / totalTasks * 100);
+  const totalTasks = roadmap.reduce(
+    (sum, branch) => sum + branch.tasks.length,
+    0
+  );
+
+  const percent = totalTasks
+    ? Math.round(state.completedTasks.length / totalTasks * 100)
+    : 0;
 
   roundedRect(ctx, 82, 190, 1336, 62, 14);
   ctx.fillStyle = "#111e2d";
@@ -835,44 +1447,30 @@ function exportRoadmapPNG() {
   ctx.font = "600 19px Arial";
   ctx.fillText(`Progress: ${percent}%`, 108, 228);
 
-  const hubX = width / 2 - 180;
-  roundedRect(ctx, hubX, top - 95, 360, 72, 17);
-  ctx.fillStyle = "#14283b";
-  ctx.fill();
-  ctx.strokeStyle = "#45c8ff";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#45c8ff";
-  ctx.font = "700 12px Arial";
-  ctx.fillText("YOUR TARGET ROLE", width / 2, top - 65);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "700 21px Arial";
-  ctx.fillText(state.selectedRole, width / 2, top - 37);
-  ctx.textAlign = "left";
-
   const colors = ["#ff5360", "#45c8ff", "#f7c948", "#b49aff"];
 
-  roadmapTemplates.forEach((branch, index) => {
+  roadmap.forEach((branch, index) => {
     const col = index % 2;
     const row = Math.floor(index / 2);
+
     const x = left + col * (branchWidth + gap);
-    const y = top + row * (cardHeight + 25);
+    const y = top + row * (cardHeight + rowGap);
     const color = colors[index];
 
     roundedRect(ctx, x, y, branchWidth, cardHeight, 18);
+
     ctx.fillStyle = "#101c2b";
     ctx.fill();
+
     ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
     ctx.globalAlpha = .65;
     ctx.stroke();
     ctx.globalAlpha = 1;
 
     ctx.fillStyle = color;
     ctx.font = "700 13px Arial";
-    ctx.fillText(`BRANCH 0${index + 1}`, x + 25, y + 32);
+    ctx.fillText(`STAGE 0${index + 1}`, x + 25, y + 32);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "700 24px Arial";
@@ -881,23 +1479,34 @@ function exportRoadmapPNG() {
     branch.tasks.forEach((task, taskIndex) => {
       const taskId = `${index}-${taskIndex}`;
       const done = state.completedTasks.includes(taskId);
-      const itemY = y + 100 + taskIndex * 82;
+      const itemY = y + 95 + taskIndex * 125;
 
-      roundedRect(ctx, x + 20, itemY, branchWidth - 40, 65, 10);
+      roundedRect(ctx, x + 20, itemY, branchWidth - 40, 112, 10);
+
       ctx.fillStyle = done ? "#182b35" : "#0b1420";
       ctx.fill();
 
       ctx.fillStyle = done ? color : "#718096";
-      ctx.font = "700 16px Arial";
-      ctx.fillText(done ? "✓" : "○", x + 36, itemY + 27);
+      ctx.font = "700 17px Arial";
+      ctx.fillText(done ? "✓" : "○", x + 36, itemY + 28);
 
       ctx.fillStyle = done ? "#9ba9bb" : "#edf3fc";
       ctx.font = "600 15px Arial";
-      ctx.fillText(task[0], x + 70, itemY + 25);
+
+      const titleLines = wrapCanvasText(ctx, task[0], branchWidth - 115);
+
+      titleLines.slice(0, 2).forEach((line, lineIndex) => {
+        ctx.fillText(line, x + 70, itemY + 27 + lineIndex * 19);
+      });
 
       ctx.fillStyle = "#8997aa";
       ctx.font = "12px Arial";
-      ctx.fillText(task[1], x + 70, itemY + 46);
+
+      const descriptionLines = wrapCanvasText(ctx, task[1], branchWidth - 115);
+
+      descriptionLines.slice(0, 3).forEach((line, lineIndex) => {
+        ctx.fillText(line, x + 70, itemY + 68 + lineIndex * 15);
+      });
     });
   });
 
@@ -906,7 +1515,10 @@ function exportRoadmapPNG() {
   ctx.fillText("Discover. Choose. Master.", 82, height - 25);
 
   const link = document.createElement("a");
-  link.download = `SKILLSET-${state.selectedRole.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-roadmap.png`;
+
+  link.download =
+    `SKILLSET-${state.selectedRole.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-roadmap.png`;
+
   link.href = canvas.toDataURL("image/png");
   link.click();
 
@@ -915,7 +1527,9 @@ function exportRoadmapPNG() {
 
 $("#exportPng").addEventListener("click", exportRoadmapPNG);
 
-/* PDF EXPORT */
+/* =========================================
+   PDF EXPORT
+========================================= */
 
 $("#exportPdf").addEventListener("click", () => {
   if (!state.selectedRole) {
@@ -924,13 +1538,18 @@ $("#exportPdf").addEventListener("click", () => {
   }
 
   showPage("roadmap");
-  setTimeout(() => window.print(), 300);
+
+  setTimeout(() => {
+    window.print();
+  }, 300);
 });
 
-/* INITIALISE */
+/* =========================================
+   INITIALISE
+========================================= */
 
 function initialise() {
-  loadState();
+  loadUserProfile();
 
   $("#userName").value = state.name || "";
 
@@ -938,27 +1557,19 @@ function initialise() {
   renderCareers();
   renderRoadmap();
 
-  if (state.assessmentComplete) {
-    $("#welcomeSection").classList.add("hidden");
-    $("#featureStrip").classList.add("hidden");
-    $("#assessmentSection").classList.add("hidden");
-    $("#analysisScreen").classList.remove("hidden");
+  // Assessment answers and selected roadmap are intentionally
+  // not restored because they are session-only.
+
+  $("#welcomeSection").classList.remove("hidden");
+  $("#featureStrip").classList.remove("hidden");
+  $("#assessmentSection").classList.add("hidden");
+  $("#analysisScreen").classList.add("hidden");
+
+  if (savedSuggestions.length) {
     $("#analysisName").textContent = state.name || "there";
-  } else if (Object.keys(state.answers).length > 0) {
-    $("#welcomeSection").classList.add("hidden");
-    $("#featureStrip").classList.add("hidden");
-    $("#assessmentSection").classList.remove("hidden");
-    $("#analysisScreen").classList.add("hidden");
-    renderQuestion();
   }
 
-  if (state.selectedRole) {
-    showPage("roadmap");
-  } else if (state.assessmentComplete) {
-    showPage("careers");
-  } else {
-    showPage("discover");
-  }
+  showPage("discover");
 }
 
 initialise();

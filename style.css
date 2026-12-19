@@ -1916,3 +1916,109 @@ h1, h2, h3 {
   text-align: center;
   margin-top: 5px;
 }
+/* SKILLSET UPDATE */
+
+.career-disclaimer {
+  color: #78879a;
+  font-size: 10px;
+  line-height: 1.7;
+  margin: 17px 0 35px;
+  padding: 0 2px;
+}
+
+.career-disclaimer strong {
+  color: #aab7c8;
+  font-weight: 600;
+}
+
+.career-card {
+  min-width: 0;
+}
+
+.career-card h3,
+.career-card > p,
+.task-copy strong,
+.task-copy small {
+  overflow-wrap: anywhere;
+}
+
+.roadmap-branch {
+  min-width: 0;
+}
+
+.task-copy {
+  overflow-wrap: anywhere;
+}
+
+.task-copy strong {
+  line-height: 1.55;
+}
+
+.task-copy small {
+  line-height: 1.65;
+}
+
+.task-check {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .career-disclaimer {
+    font-size: 10px;
+    margin-bottom: 28px;
+  }
+
+  .role-modal {
+    padding: 23px 17px;
+  }
+
+  .roadmap-summary {
+    gap: 17px;
+  }
+
+  .roadmap-progress-box {
+    width: 100%;
+  }
+
+  .roadmap-branch {
+    padding: 14px;
+  }
+
+  .roadmap-task {
+    padding: 10px;
+  }
+
+  .task-copy strong {
+    font-size: 11px;
+  }
+
+  .task-copy small {
+    font-size: 10px;
+  }
+
+  .footer {
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 15px 0;
+  }
+}
+
+@media print {
+  .mindmap-branches {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .roadmap-branch {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .roadmap-task {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .mindmap {
+    overflow: visible !important;
+  }
+}
