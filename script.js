@@ -141,7 +141,7 @@ const careers = [
   {
     id: "software",
     title: "Software Engineering",
-    icon: "⌘",
+    icon: "💻",
     description: "Build applications and software systems.",
     roles: [
       { title: "Software Developer", desc: "Create and maintain software applications." },
@@ -152,7 +152,7 @@ const careers = [
   {
     id: "web",
     title: "Web Development",
-    icon: "⌁",
+    icon: "🌐",
     description: "Create websites and browser-based products.",
     roles: [
       { title: "Frontend Developer", desc: "Build the interfaces people interact with." },
@@ -163,7 +163,7 @@ const careers = [
   {
     id: "mobile",
     title: "Mobile App Development",
-    icon: "▣",
+    icon: "📱",
     description: "Create applications for mobile devices.",
     roles: [
       { title: "Android Developer", desc: "Build applications for Android devices." },
@@ -174,7 +174,7 @@ const careers = [
   {
     id: "ai",
     title: "Artificial Intelligence",
-    icon: "◉",
+    icon: "🤖",
     description: "Explore intelligent systems and machine learning.",
     roles: [
       { title: "AI Developer", desc: "Build applications that use AI technologies." },
@@ -185,7 +185,7 @@ const careers = [
   {
     id: "data",
     title: "Data Science & Analytics",
-    icon: "▥",
+    icon: "📊",
     description: "Turn information into useful insights.",
     roles: [
       { title: "Data Analyst", desc: "Study data and communicate useful findings." },
@@ -196,7 +196,7 @@ const careers = [
   {
     id: "cyber",
     title: "Cybersecurity",
-    icon: "⬡",
+    icon: "🛡",
     description: "Help protect digital systems and information.",
     roles: [
       { title: "Security Analyst", desc: "Review alerts and help protect systems." },
@@ -218,7 +218,7 @@ const careers = [
   {
     id: "network",
     title: "Computer Networking",
-    icon: "⌘",
+    icon: "🔗",
     description: "Connect devices and keep networks working.",
     roles: [
       { title: "Network Engineer", desc: "Design and maintain computer networks." },
@@ -229,7 +229,7 @@ const careers = [
   {
     id: "database",
     title: "Database Management",
-    icon: "▤",
+    icon: "💾",
     description: "Organise, store and manage information.",
     roles: [
       { title: "Database Developer", desc: "Build and maintain database structures." },
@@ -240,7 +240,7 @@ const careers = [
   {
     id: "design",
     title: "UI/UX & Product Design",
-    icon: "◇",
+    icon: "🎨",
     description: "Design useful and clear digital experiences.",
     roles: [
       { title: "UI Designer", desc: "Design the visual interface of products." },
@@ -251,7 +251,7 @@ const careers = [
   {
     id: "game",
     title: "Game Development",
-    icon: "▣",
+    icon: "🎮",
     description: "Create interactive games and experiences.",
     roles: [
       { title: "Game Developer", desc: "Build game mechanics and features." },
@@ -262,7 +262,7 @@ const careers = [
   {
     id: "qa",
     title: "Software Testing & QA",
-    icon: "✓",
+    icon: "🧪",
     description: "Check software quality and reliability.",
     roles: [
       { title: "QA Engineer", desc: "Plan and perform software testing." },
@@ -273,7 +273,7 @@ const careers = [
   {
     id: "iot",
     title: "Internet of Things",
-    icon: "⌁",
+    icon: "📡",
     description: "Connect physical devices to digital systems.",
     roles: [
       { title: "IoT Developer", desc: "Build connected-device applications." },
@@ -284,7 +284,7 @@ const careers = [
   {
     id: "embedded",
     title: "Embedded Systems",
-    icon: "▦",
+    icon: "⚙",
     description: "Develop software for electronic devices.",
     roles: [
       { title: "Embedded Software Engineer", desc: "Write software for dedicated devices." },
@@ -295,7 +295,7 @@ const careers = [
   {
     id: "systems",
     title: "IT Systems & Administration",
-    icon: "▧",
+    icon: "🖥",
     description: "Maintain the systems people and teams rely on.",
     roles: [
       { title: "System Administrator", desc: "Maintain computers, servers and services." },
@@ -803,10 +803,10 @@ const simpleProjects = {
 ========================================= */
 
 const roadmapStages = [
-  { title: "Foundations", subtitle: "Build the base", icon: "◇", color: "red" },
-  { title: "Core skills", subtitle: "Learn the essentials", icon: "⌘", color: "blue" },
-  { title: "Applied learning", subtitle: "Put knowledge to work", icon: "▦", color: "yellow" },
-  { title: "Portfolio project", subtitle: "Show what you can do", icon: "⬡", color: "purple" }
+  { title: "Foundations", subtitle: "Build the base", icon: "📖", color: "red" },
+  { title: "Core skills", subtitle: "Learn the essentials", icon: "🛠", color: "blue" },
+  { title: "Applied learning", subtitle: "Put knowledge to work", icon: "👨‍💻", color: "yellow" },
+  { title: "Portfolio project", subtitle: "Show what you can do", icon: "🏆", color: "purple" }
 ];
 
 /* =========================================
