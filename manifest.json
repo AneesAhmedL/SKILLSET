@@ -1,0 +1,16 @@
+{
+  "name": "SKILLSET",
+  "short_name": "SKILLSET",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05080E",
+  "theme_color": "#05080E",
+  "icons": [
+    {
+      "src": "/skillset-logo.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
