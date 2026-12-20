@@ -10,7 +10,7 @@
 const STORAGE_KEY = "skillset_profile_v6";
 
 const GOOGLE_SHEETS_URL =
-  "https://script.google.com/macros/s/AKfycbwL3peEWv6qe_l-rMGdabCou2h6rsVv-hl1Ze0bPfxVyy7eZk7krxY7Mc8Qr3IzCWl4/exec";
+  "https://script.google.com/macros/s/AKfycby8SHFEYmzvyGFrsFM6YrFOMXmVRTtNW2FPzqoJwIVrl7Q4kKsjmAPYDWZCTLgQh8Y/exec";
 
 const $ = selector => document.querySelector(selector);
 
