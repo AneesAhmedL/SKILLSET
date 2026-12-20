@@ -9,6 +9,9 @@
 
 const STORAGE_KEY = "skillset_profile_v6";
 
+const GOOGLE_SHEETS_URL =
+  "https://script.google.com/macros/s/AKfycbwL3peEWv6qe_l-rMGdabCou2h6rsVv-hl1Ze0bPfxVyy7eZk7krxY7Mc8Qr3IzCWl4/exec";
+
 const $ = selector => document.querySelector(selector);
 
 const state = {
@@ -598,7 +601,6 @@ const roadmapBlueprints = {
 
 /* =========================================
    SIMPLE PROJECT SUGGESTIONS — 45 ROLES
-   One beginner-friendly project per role.
 ========================================= */
 
 const simpleProjects = {
@@ -866,6 +868,59 @@ function getSelectedRoadmap() {
 }
 
 /* =========================================
+   GOOGLE SHEETS — VISITOR DATA
+========================================= */
+
+async function sendVisitorData() {
+  if (
+    !state.assessmentComplete ||
+    !state.name ||
+    !careerScores.length
+  ) {
+    return;
+  }
+
+  const suggestedDomains = careerScores.map(career => ({
+    id: career.id,
+    title: career.title,
+    percentage: career.percentage
+  }));
+
+  const suggestedRoles = careerScores
+    .slice(0, 3)
+    .flatMap(career =>
+      career.roles.map(role => role.title)
+    );
+
+  const visitorData = {
+    name: state.name,
+    suggestedDomains,
+    suggestedRoles,
+    selectedDomain: "",
+    selectedRole: ""
+  };
+
+  try {
+    await fetch(GOOGLE_SHEETS_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(visitorData)
+    });
+
+    console.log("SKILLSET visitor submission request sent.");
+
+  } catch (error) {
+    console.error(
+      "SKILLSET visitor submission failed:",
+      error
+    );
+  }
+}
+
+/* =========================================
    STORAGE
    ONLY NAME + SUGGESTED ROLES ARE SAVED.
 ========================================= */
@@ -1091,6 +1146,9 @@ function finishAssessment() {
   saveUserProfile();
   renderCareers();
 
+  // Submit completed assessment results to Google Sheets.
+  sendVisitorData();
+
   showToast(`Welcome, ${state.name}! Your discovery is complete.`);
 }
 
@@ -1150,8 +1208,6 @@ function calculateCareerMatches() {
     careerScores = careers.map(career => {
       const rawScore = scores[career.id] || 0;
 
-      // Each question contributes at most one point to a career.
-      // Clamp the result to keep every displayed percentage valid.
       const percentage = answeredCount
         ? Math.min(100, Math.round((rawScore / answeredCount) * 100))
         : 0;
@@ -1604,7 +1660,6 @@ function exportRoadmapPNG() {
   const left = 82;
   const top = 285;
 
-  // More room for longer role-specific descriptions.
   const cardHeight = 500;
   const rowGap = 25;
   const rows = Math.ceil(roadmap.length / 2);
