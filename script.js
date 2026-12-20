@@ -869,14 +869,22 @@ function getSelectedRoadmap() {
 
 /* =========================================
    GOOGLE SHEETS — VISITOR DATA
+   DEBUGGING ENABLED
 ========================================= */
 
 async function sendVisitorData() {
+  console.log("SKILLSET: sendVisitorData() started");
+
+  console.log("Assessment complete:", state.assessmentComplete);
+  console.log("Visitor name:", state.name);
+  console.log("Career scores:", careerScores.length);
+
   if (
     !state.assessmentComplete ||
     !state.name ||
     !careerScores.length
   ) {
+    console.warn("SKILLSET: Visitor submission skipped.");
     return;
   }
 
@@ -900,6 +908,9 @@ async function sendVisitorData() {
     selectedRole: ""
   };
 
+  console.log("SKILLSET: Visitor data prepared:", visitorData);
+  console.log("SKILLSET: Sending request to Google Sheets...");
+
   try {
     await fetch(GOOGLE_SHEETS_URL, {
       method: "POST",
@@ -910,11 +921,11 @@ async function sendVisitorData() {
       body: JSON.stringify(visitorData)
     });
 
-    console.log("SKILLSET visitor submission request sent.");
+    console.log("SKILLSET: Visitor submission request sent.");
 
   } catch (error) {
     console.error(
-      "SKILLSET visitor submission failed:",
+      "SKILLSET: Visitor submission failed:",
       error
     );
   }
